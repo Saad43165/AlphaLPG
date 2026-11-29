@@ -231,7 +231,10 @@ class _OrdersScreenState extends State<OrdersScreen> {
           ),
         );
       }
-      return OrderTile(order: order);
+      return FadeSlideIn(
+        index: i.clamp(0, 6),
+        child: Pressable(child: OrderTile(order: order)),
+      );
     }
 
     final alerts = <(IconData, String, VoidCallback)>[

@@ -117,22 +117,33 @@ class _HomeScreenState extends State<HomeScreen> {
                 maxWidth: 980,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: !state.productsLoaded && !_waited
-                      ? ProductGridSkeleton(columns: columns)
-                      : GridView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          padding: EdgeInsets.zero,
-                          itemCount: products.length,
-                          gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: columns,
-                                mainAxisSpacing: 14,
-                                crossAxisSpacing: 14,
-                                mainAxisExtent: 282,
+                  child: SoftSwitch(
+                    child: !state.productsLoaded && !_waited
+                        ? ProductGridSkeleton(
+                            key: const ValueKey('skeleton'),
+                            columns: columns,
+                          )
+                        : GridView.builder(
+                            key: const ValueKey('grid'),
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            padding: EdgeInsets.zero,
+                            itemCount: products.length,
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: columns,
+                                  mainAxisSpacing: 14,
+                                  crossAxisSpacing: 14,
+                                  mainAxisExtent: 282,
+                                ),
+                            itemBuilder: (_, i) => FadeSlideIn(
+                              index: i,
+                              child: Pressable(
+                                child: _ProductCard(products[i]),
                               ),
-                          itemBuilder: (_, i) => _ProductCard(products[i]),
-                        ),
+                            ),
+                          ),
+                  ),
                 ),
               ),
             ),

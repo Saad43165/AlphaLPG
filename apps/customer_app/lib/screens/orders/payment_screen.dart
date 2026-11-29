@@ -6,6 +6,8 @@ import '../../l10n/text.dart';
 import 'package:provider/provider.dart';
 
 import '../../services/backend.dart';
+import '../../utils/default_payment.dart';
+import '../../state/app_state.dart';
 import '../../theme/brand.dart';
 import '../../widgets/common.dart';
 import '../../widgets/skeleton.dart';
@@ -22,7 +24,7 @@ class PaymentScreen extends StatelessWidget {
   Widget build(BuildContext context) => StreamBuilder<LpgOrder?>(
     stream: context.read<Backend>().orders.watchOrder(orderId),
     builder: (context, snap) {
-      final o = snap.data;
+      final o = snap.data?.withShopAccount(context.watch<AppState>().settings);
       return Scaffold(
         appBar: AppBar(
           leading: const ScreenBack(),
@@ -106,7 +108,9 @@ class _Body extends StatelessWidget {
 
         _Step(
           n: 1,
-          title: 'Alpha LPG sends you the account',
+          title: sent
+              ? 'Pay to this account'
+              : 'Alpha LPG sends you the account',
           state: step > 1 ? _S.done : _S.active,
           child: sent
               ? PaymentRequestCard(o.paymentRequest!)

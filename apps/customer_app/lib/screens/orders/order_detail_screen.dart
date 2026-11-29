@@ -15,6 +15,7 @@ import 'package:provider/provider.dart';
 
 import '../../services/backend.dart';
 import '../../state/app_state.dart';
+import '../../utils/default_payment.dart';
 import '../../theme/brand.dart';
 import '../../utils/format.dart';
 import '../../utils/launch.dart';
@@ -41,7 +42,9 @@ class OrderDetailScreen extends StatelessWidget {
       cacheKey: orderId,
       stream: () => backend.orders.watchOrder(orderId),
       builder: (context, snap) {
-        final o = snap.data;
+        final o = snap.data?.withShopAccount(
+          context.watch<AppState>().settings,
+        );
         if (snap.hasError) {
           return Scaffold(
             appBar: AppBar(leading: const ScreenBack()),
@@ -340,13 +343,13 @@ class _PayFirstBanner extends StatelessWidget {
             'Pay ${formatRupees(o.total)} now',
             'Payment details are ready. Pay, then send your receipt.',
             'Pay now',
-            const Color(0xFFD9480F),
+            Brand.blueDark,
           )
         : (
             'Payment needed',
             'Alpha LPG will send the ${o.paymentMethod.label} account shortly.',
             'View payment',
-            const Color(0xFFD9480F),
+            Brand.blueDark,
           );
     void open() => context.push('/orders/${o.id}/payment');
     return Container(

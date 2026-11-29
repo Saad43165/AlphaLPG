@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'motion.dart';
+
 /// Alpha LPG design tokens. Brand colours are fixed; everything that must
 /// change between light and dark mode lives in [AppPalette] and is read with
 /// `context.pal`.
@@ -271,7 +273,8 @@ abstract final class Brand {
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.android: BrandPageTransitions(),
+          TargetPlatform.iOS: BrandPageTransitions(),
         },
       ),
     );

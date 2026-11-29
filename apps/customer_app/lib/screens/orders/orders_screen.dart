@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 
 import '../../services/backend.dart';
 import '../../state/app_state.dart';
+import '../../utils/default_payment.dart';
 import '../../theme/brand.dart';
 import '../../utils/format.dart';
 import '../../widgets/common.dart';
@@ -218,7 +219,10 @@ class _OrdersListState extends State<_OrdersList> {
         children.add(
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: ActiveOrderCard(o),
+            child: FadeSlideIn(
+              index: children.length,
+              child: Pressable(child: ActiveOrderCard(o)),
+            ),
           ),
         );
       }
@@ -234,7 +238,10 @@ class _OrdersListState extends State<_OrdersList> {
       children.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: OrderTile(o),
+          child: FadeSlideIn(
+            index: children.length,
+            child: Pressable(child: OrderTile(o)),
+          ),
         ),
       );
     }
@@ -312,7 +319,7 @@ class ActiveOrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final o = order;
+    final o = order.withShopAccount(context.watch<AppState>().settings);
     final pal = context.pal;
     final color = StatusPill.colorOf(o.status);
     final step = OrderStatus.journey.indexOf(o.status);
@@ -352,7 +359,9 @@ class ActiveOrderCard extends StatelessWidget {
                   children: [
                     for (var i = 0; i < OrderStatus.journey.length; i++) ...[
                       Expanded(
-                        child: Container(
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 500),
+                          curve: Curves.easeOutCubic,
                           height: 5,
                           decoration: BoxDecoration(
                             color: i <= step ? color : pal.line,
@@ -385,19 +394,18 @@ class ActiveOrderCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
                     decoration: BoxDecoration(
-                      color: o.paymentIssue.isNotEmpty
-                          ? Brand.danger
-                          : o.receiptAt != null
-                          ? Brand.blueDark
-                          : const Color(0xFFD9480F),
+                      color: pal.tint,
                       borderRadius: BorderRadius.circular(14),
+                      border: o.paymentIssue.isNotEmpty
+                          ? Border.all(color: pal.red, width: 1.5)
+                          : null,
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.account_balance_wallet_rounded,
                           size: 22,
-                          color: Colors.white,
+                          color: pal.blue,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -414,7 +422,6 @@ class ActiveOrderCard extends StatelessWidget {
                             style: const TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 15,
-                              color: Colors.white,
                             ),
                           ),
                         ),
@@ -422,8 +429,6 @@ class ActiveOrderCard extends StatelessWidget {
                         Flexible(
                           child: FilledButton(
                             style: FilledButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: Brand.navy,
                               minimumSize: const Size(0, 40),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,

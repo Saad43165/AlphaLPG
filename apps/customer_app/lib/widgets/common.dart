@@ -253,8 +253,9 @@ class CartBar extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            formatRupees(total),
+                          AnimatedCount(
+                            value: total,
+                            format: formatRupees,
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w900,
@@ -366,7 +367,7 @@ class StatusPill extends StatelessWidget {
   final OrderStatus status;
 
   static Color colorOf(OrderStatus s) => switch (s) {
-    OrderStatus.placed => Brand.warning,
+    OrderStatus.placed => Brand.blueDark,
     OrderStatus.confirmed || OrderStatus.assigned => Brand.blueDark,
     OrderStatus.outForDelivery => Brand.blueDeep,
     OrderStatus.delivered => Brand.success,

@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import '../../services/backend.dart';
 import '../../state/app_state.dart';
 import '../../state/cart.dart';
+import '../../utils/default_payment.dart';
 import '../../theme/brand.dart';
 import '../../utils/launch.dart';
 import '../../utils/nav.dart';
@@ -39,7 +40,9 @@ class OrderPlacedScreen extends StatelessWidget {
             cacheKey: orderId,
             stream: () => backend.orders.watchOrder(orderId),
             builder: (context, snap) {
-              final o = snap.data;
+              final o = snap.data?.withShopAccount(
+                context.watch<AppState>().settings,
+              );
               return Constrained(
                 maxWidth: 480,
                 child: o == null

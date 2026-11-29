@@ -548,42 +548,44 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
           children: [
-            card([
-              row(
-                key: const Key('address-row'),
-                icon: Icons.location_on_outlined,
-                title: address == null
-                    ? 'Add a delivery address'
-                    : 'Deliver to ${address.label}',
-                subtitle: address == null
-                    ? 'We need to know where to bring it'
-                    : '${address.oneLine}${state.profile == null ? '' : '\n${state.profile!.name} · ${prettyPkMobile(state.profile!.phone)}'}',
-                action: address == null ? 'Add' : 'Change',
-                onTap: address == null
-                    ? _addAddress
-                    : () => showAddressPicker(context),
-              ),
-              Divider(height: 1, color: pal.line),
-              row(
-                key: const Key('time-row'),
-                icon: Icons.schedule_rounded,
-                title: _asap
-                    ? 'As soon as possible'
-                    : '${_isSameDay(_day, today) ? 'Today' : formatDay(_day)}, ${_slot.label}',
-                subtitle: _asap
-                    ? 'We confirm your order, then send a rider'
-                    : _slot.range,
-                onTap: _chooseTime,
-              ),
-              Divider(height: 1, color: pal.line),
-              row(
-                key: const Key('pay-row'),
-                icon: _payment.icon,
-                title: _payment.label,
-                subtitle: _payment.tagline,
-                onTap: () => _choosePayment(state, price.total),
-              ),
-            ]),
+            FadeSlideIn(
+              child: card([
+                row(
+                  key: const Key('address-row'),
+                  icon: Icons.location_on_outlined,
+                  title: address == null
+                      ? 'Add a delivery address'
+                      : 'Deliver to ${address.label}',
+                  subtitle: address == null
+                      ? 'We need to know where to bring it'
+                      : '${address.oneLine}${state.profile == null ? '' : '\n${state.profile!.name} · ${prettyPkMobile(state.profile!.phone)}'}',
+                  action: address == null ? 'Add' : 'Change',
+                  onTap: address == null
+                      ? _addAddress
+                      : () => showAddressPicker(context),
+                ),
+                Divider(height: 1, color: pal.line),
+                row(
+                  key: const Key('time-row'),
+                  icon: Icons.schedule_rounded,
+                  title: _asap
+                      ? 'As soon as possible'
+                      : '${_isSameDay(_day, today) ? 'Today' : formatDay(_day)}, ${_slot.label}',
+                  subtitle: _asap
+                      ? 'We confirm your order, then send a rider'
+                      : _slot.range,
+                  onTap: _chooseTime,
+                ),
+                Divider(height: 1, color: pal.line),
+                row(
+                  key: const Key('pay-row'),
+                  icon: _payment.icon,
+                  title: _payment.label,
+                  subtitle: _payment.tagline,
+                  onTap: () => _choosePayment(state, price.total),
+                ),
+              ]),
+            ),
 
             // Online payment: pay first, and send the proof with the order.
             AnimatedSize(
@@ -1123,8 +1125,9 @@ class _SlideBar extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        formatRupees(total),
+                      AnimatedCount(
+                        value: total,
+                        format: formatRupees,
                         style: const TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.w800,
