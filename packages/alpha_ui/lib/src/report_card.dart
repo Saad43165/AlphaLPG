@@ -87,7 +87,7 @@ class ReportPaper extends StatelessWidget {
                   for (final t in tiles)
                     Container(
                       width: (360 - 32 - 10) / 2,
-                      height: 76,
+                      height: 86,
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: const Color(0xFFEAF4FB),
