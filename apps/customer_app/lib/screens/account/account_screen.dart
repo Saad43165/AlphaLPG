@@ -117,6 +117,12 @@ class AccountScreen extends StatelessWidget {
                   children: [
                     _tile(
                       context,
+                      Icons.insights_rounded,
+                      'My order report',
+                      '/report',
+                    ),
+                    _tile(
+                      context,
                       Icons.card_giftcard_rounded,
                       s.pointsEnabled
                           ? 'Rewards and invite friends'

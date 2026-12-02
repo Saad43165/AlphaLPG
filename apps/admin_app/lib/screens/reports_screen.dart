@@ -2,6 +2,7 @@ import 'package:alpha_core/alpha_core.dart';
 import 'package:alpha_ui/alpha_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../state/session.dart';
 import '../utils/order_x.dart';
@@ -256,6 +257,34 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       ),
                   ],
                 ),
+              ),
+            ],
+            if (delivered.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () => SharePlus.instance.share(
+                  ShareParams(
+                    text: [
+                      'Alpha LPG report (${switch (_p) {
+                        _Period.today => 'today',
+                        _Period.week => 'last 7 days',
+                        _Period.month => 'last 30 days',
+                        _Period.all => 'all time',
+                      }})',
+                      'Delivered: ${delivered.length} orders · ${rs(revenue)}',
+                      'Cylinders: $cylinders',
+                      'Cash with riders: ${rs(cashByRiders)}',
+                      'Online payments received: ${rs(prepaidReceived)}',
+                      if (unpaid > 0) 'Not yet paid: ${rs(unpaid)}',
+                      if (cancelled.isNotEmpty)
+                        'Cancelled: ${cancelled.length}',
+                      if (products.isNotEmpty)
+                        'Top: ${products.take(3).map((e) => '${e.key} ×${e.value}').join(', ')}',
+                    ].join('\n'),
+                  ),
+                ),
+                icon: const Icon(Icons.ios_share_rounded),
+                label: const Text('Share this report'),
               ),
             ],
             if (delivered.isEmpty)
