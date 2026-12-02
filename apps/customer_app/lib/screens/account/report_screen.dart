@@ -1,8 +1,8 @@
 import 'package:alpha_core/alpha_core.dart';
 import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 
+import '../../l10n/lang.dart';
 import '../../l10n/text.dart';
 import '../../services/backend.dart';
 import '../../state/app_state.dart';
@@ -155,14 +155,32 @@ class _ReportScreenState extends State<ReportScreen> {
       ),
     );
 
-    final shareText = [
-      'Alpha LPG · my order report ($_rangeLabel)',
-      'Orders delivered: ${delivered.length}',
-      'Total spent: ${formatRupees(spent)}',
-      if (cylinders > 0) 'Cylinders: $cylinders',
-      if (extras > 0) 'Stoves and accessories: $extras',
-      if (saved > 0) 'Saved with codes and points: ${formatRupees(saved)}',
-    ].join('\\n');
+    final card = ReportCardData(
+      title: tr('My order report'),
+      period: tr(_rangeLabel),
+      tiles: [
+        (tr('Orders delivered'), '${delivered.length}'),
+        (tr('Total spent'), formatRupees(spent)),
+        (tr('Cylinders'), '$cylinders'),
+        (tr('Average order'), formatRupees(average)),
+        if (extras > 0) (tr('Stoves and accessories'), '$extras'),
+        if (saved > 0) (tr('Saved with offers'), formatRupees(saved)),
+      ],
+      sections: [
+        if (order.length > 1)
+          (
+            tr('Spent each month'),
+            [for (final k in order) (k, formatRupees(byMonth[k]!))],
+          ),
+        if (products.isNotEmpty)
+          (
+            tr('What you order most'),
+            [for (final e in products.take(5)) (e.key, '× ${e.value}')],
+          ),
+      ],
+      footer:
+          '${tr('Alpha LPG')} · ${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}',
+    );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
@@ -292,8 +310,13 @@ class _ReportScreenState extends State<ReportScreen> {
         if (delivered.isNotEmpty) ...[
           const SizedBox(height: 18),
           OutlinedButton.icon(
-            onPressed: () =>
-                SharePlus.instance.share(ShareParams(text: shareText)),
+            onPressed: () => showReportPreview(
+              context,
+              data: card,
+              logo: const BrandLogo(height: 30, white: true),
+              fileName: 'Alpha-LPG-report',
+              shareLabel: tr('Share report'),
+            ),
             icon: const Icon(Icons.ios_share_rounded),
             label: const Text('Share my report'),
           ),

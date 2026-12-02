@@ -8,6 +8,7 @@ export 'src/chat.dart';
 export 'src/guide.dart';
 export 'src/motion.dart';
 export 'src/photo.dart';
+export 'src/report_card.dart';
 export 'src/strip.dart';
 export 'src/tour.dart';
 export 'src/whatsapp_icon.dart';

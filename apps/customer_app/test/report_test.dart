@@ -52,5 +52,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Rs. 6,592'), findsWidgets);
     expect(find.text('Share my report'), findsOneWidget);
+
+    // Sharing opens a finished report card (a picture), not plain text.
+    await tester.ensureVisible(find.text('Share my report'));
+    await tester.tap(find.text('Share my report'));
+    await tester.pumpAndSettle();
+    expect(find.text('Share report'), findsOneWidget);
+    expect(find.text('Orders delivered'), findsWidgets);
   });
 }
